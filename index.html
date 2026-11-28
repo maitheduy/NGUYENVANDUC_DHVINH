@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nguyễn Văn Đức · Bản đồ công trình 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#0d161b;--card:#152329;--line:#33484e;--ink:#f0f5ee;--muted:#b3c7c4;--mint:#83e2c1;--gold:#ffc983}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:clamp(16px,4vw,55px)}header{border-top:3px solid var(--mint);padding-top:16px}h1{font:clamp(40px,7vw,85px)/1.05 Georgia,serif;letter-spacing:-.055em;margin:8px 0}h2{margin:0 0 8px;font-size:1.2rem}p{margin:8px 0;color:var(--muted)}a{color:var(--mint)}a:hover{text-decoration-thickness:2px}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 11px}button,summary{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.toolbar,.legend,.ids{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.toolbar{margin:22px 0 12px}.ids,.legend{color:var(--muted);font-size:.9rem}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px}.card{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.panel,.legend,details{padding:14px}canvas{display:block;width:100%;height:clamp(330px,54vh,650px);background:radial-gradient(ellipse,#1d3e42,#101c24 75%);touch-action:none;cursor:grab}.legend{border-top:1px solid var(--line)}.panel{max-height:clamp(380px,61vh,720px);overflow:auto}.panel button{display:block;text-align:left;margin:8px 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}form{display:grid;gap:8px;margin-top:12px}input{min-width:0;width:100%}summary{font-weight:650}.row{padding:10px 0;border-top:1px solid var(--line)}.row button{border:0;padding:0;background:none;text-align:left}.row p{font-size:.88rem;margin:3px 0}.list{margin-top:20px}.mint{color:var(--mint)}.gold{color:var(--gold)}#search{width:auto;flex:1 1 200px}#status{min-height:1.5em}select{max-width:100%}#relation-form label{min-width:0}button.primary{background:var(--mint);color:#10231b;font-weight:700}@media(max-width:760px){.grid,.actions{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+<div class="mint">BẢN ĐỒ CÔNG TRÌNH 3D</div><h1>Nguyễn Văn Đức</h1>
+<div class="ids"><span>Đại học Vinh</span><a href="https://orcid.org/0000-0001-6613-2792" target="_blank" rel="noopener">ORCID 0000-0001-6613-2792</a><a href="https://openalex.org/A5000375848" target="_blank" rel="noopener">OpenAlex A5000375848</a></div>
+</header>
+<div class="toolbar"><input id="search" type="search" placeholder="Tìm nhan đề, đồng tác giả hoặc DOI" aria-label="Tìm công trình"><select id="year" aria-label="Lọc theo năm"><option value="">Tất cả năm</option></select><button id="minus" aria-label="Thu nhỏ">−</button><button id="plus" aria-label="Phóng to">+</button><select id="edge-mode" aria-label="Lọc mũi tên"><option value="all">Mọi mũi tên</option><option value="direct">Bài mẹ → bài con</option><option value="indirect">Liên hệ gián tiếp</option><option value="none">Ẩn mũi tên giữa các bài</option></select><button id="reset">Đặt lại góc nhìn</button></div>
+<div class="grid"><section class="card"><canvas id="graph" aria-label="Bản đồ công trình và đồng tác giả. Dùng danh sách phía dưới để chọn công trình bằng bàn phím."></canvas><div class="legend"><span class="mint">● Nguyễn Văn Đức</span><span class="gold">● Công trình</span><span>● Đồng tác giả</span><span class="mint">━━▶ Bài mẹ → bài con</span><span style="color:#e4b8ff">┄┄▷ Liên hệ gián tiếp</span><span>Kéo để xoay · Cuộn để thu phóng</span></div></section><aside class="card panel" id="panel" aria-live="polite"></aside></div>
+<div class="actions"><details class="card" id="editor"><summary>Thêm DOI hoặc liên kết bài báo</summary>
+<form id="add"><label>DOI hoặc URL<input name="link" required placeholder="https://doi.org/10.…"></label><button type="button" id="lookup">Tra thông tin bài báo</button><label>Nhan đề<input name="title" required maxlength="500"></label><label>DOI nếu biết<input name="doi" placeholder="10.…"></label><label>Đồng tác giả, cách nhau bằng dấu chấm phẩy<input name="authors"></label><label>Năm xuất bản<input name="year" inputmode="numeric" pattern="[0-9]{4}"></label><button class="primary">Thêm vào bản đồ</button></form>
+<p>Kiểm tra bài có sự tham gia của Nguyễn Văn Đức trước khi lưu.</p></details>
+<details class="card" open><summary>Nhập và tải JSON</summary><p>Nhập mảng JSON gồm <code>title</code> và <code>doi</code>. Có thể dùng <code>url</code> khi chưa có DOI.</p>
+<button id="import">Nhập JSON</button> <button id="export">Tải JSON</button><input type="file" accept=".json,application/json" id="file" hidden><p id="status" role="status"></p></details></div>
+<details class="card" id="relations"><summary>Quản lý mũi tên giữa các bài</summary>
+<form id="relation-form"><label>Bài nguồn <select name="from" required></select></label><label>Bài đích <select name="to" required></select></label>
+<label>Quan hệ <select name="type"><option value="direct">Bài mẹ → bài con · nét liền</option><option value="indirect">Liên hệ gián tiếp · nét đứt</option></select></label>
+<label>Chú thích mũi tên<input name="note" required maxlength="300" placeholder="Ví dụ: Mở rộng kết quả sang hệ số phụ thuộc thời gian"></label>
+<label>URL nguồn xác minh nếu có<input name="source" type="url"></label><button class="primary">Lưu mũi tên</button></form><p id="relation-status" role="status"></p><p>Bấm vào một bài để xem mũi tên, chú thích và nguồn. Có thể xóa mũi tên tự thêm từ bảng chi tiết.</p></details>
+<section class="list"><h2 id="count"></h2><div id="list"></div></section>
+<details><summary>Nguồn dữ liệu</summary><p>Dữ liệu ban đầu gồm 40 công trình từ OpenAlex. Đã tạm loại 11 mục có dấu hiệu trùng tên hoặc thiếu căn cứ nhận dạng. Bài mốc từ Wiley mang đúng ORCID. Các mũi tên trích dẫn chỉ chiều từ bài được trích dẫn đến bài trích dẫn. Quan hệ bài mẹ–bài con do người dùng xác nhận.</p><p>Mục bổ sung lưu trong trình duyệt. Tải JSON để sao lưu cả công trình và mũi tên tự thêm hoặc chuyển sang thiết bị khác.</p></details>
+</main>
+<script>
+'use strict';
+const seed = [
+  {
+    "title": "Regularization of parabolic equations backward in time by a non-local boundary value problem method",
+    "doi": "https://doi.org/10.1093/imamat/hxp026",
+    "url": "https://doi.org/10.1093/imamat/hxp026",
+    "year": 2009,
+    "venue": "IMA Journal of Applied Mathematics",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "D. Lesnic"
+    ]
+  },
+  {
+    "title": "A non-local boundary value problem method for the Cauchy problem for elliptic equations",
+    "doi": "https://doi.org/10.1088/0266-5611/25/5/055002",
+    "url": "https://doi.org/10.1088/0266-5611/25/5/055002",
+    "year": 2009,
+    "venue": "Inverse Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "D. Lesnic"
+    ]
+  },
+  {
+    "title": "Stability results for backward time-fractional parabolic equations",
+    "doi": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "url": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "year": 2019,
+    "venue": "Inverse Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Jijun Liu",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "The quasi-reversibility method for an inverse source problem for time-space fractional parabolic equations",
+    "doi": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "url": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "year": 2022,
+    "venue": "Journal of Differential Equations",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Van Thang",
+      "Nguyễn Trung Thành"
+    ]
+  },
+  {
+    "title": "Regularization of backward time-fractional parabolic equations by Sobolev-type equations",
+    "doi": "https://doi.org/10.1515/jiip-2020-0062",
+    "url": "https://doi.org/10.1515/jiip-2020-0062",
+    "year": 2020,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang",
+      "Nguyễn Trung Thành"
+    ]
+  },
+  {
+    "title": "Identifying an unknown source term in a time-space fractional parabolic equation",
+    "doi": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "url": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "year": 2021,
+    "venue": "Applied Numerical Mathematics",
+    "authors": [
+      "Nguyen Van Thang",
+      "Nguyen Van Duc",
+      "Luong Duy Nhat Minh",
+      "Nguyễn Trung Thành"
+    ]
+  },
+  {
+    "title": "A Mollification Method for Backward Time-Fractional Heat Equation",
+    "doi": "https://doi.org/10.1007/s40306-020-00366-2",
+    "url": "https://doi.org/10.1007/s40306-020-00366-2",
+    "year": 2020,
+    "venue": "Acta Mathematica Vietnamica",
+    "authors": [
+      "Nguyen Van Duc",
+      "Pham Quy Muoi",
+      "Nguyễn Văn Thăng"
+    ]
+  },
+  {
+    "title": "A non-local boundary value problem method for parabolic equations backward in time",
+    "doi": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "url": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "year": 2008,
+    "venue": "Journal of Mathematical Analysis and Applications",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "Hichem Sahli"
+    ]
+  },
+  {
+    "title": "Stability results for the heat equation backward in time",
+    "doi": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "url": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "year": 2008,
+    "venue": "Journal of Mathematical Analysis and Applications",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "Stability results for backward parabolic equations with time-dependent coefficients",
+    "doi": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "url": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "year": 2011,
+    "venue": "Inverse Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "Backward semi-linear parabolic equations with time-dependent coefficients and local Lipschitz source",
+    "doi": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "url": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "year": 2018,
+    "venue": "Inverse Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "Regularization of backward parabolic equations in Banach spaces",
+    "doi": "https://doi.org/10.1515/jip-2012-0046",
+    "url": "https://doi.org/10.1515/jip-2012-0046",
+    "year": 2012,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "A non-local boundary value problem method for semi-linear parabolic equations backward in time",
+    "doi": "https://doi.org/10.1080/00036811.2014.970537",
+    "url": "https://doi.org/10.1080/00036811.2014.970537",
+    "year": 2014,
+    "venue": "Applicable Analysis",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "Stability Results for Semi-linear Parabolic Equations Backward in Time",
+    "doi": "https://doi.org/10.1007/s40306-015-0163-7",
+    "url": "https://doi.org/10.1007/s40306-015-0163-7",
+    "year": 2016,
+    "venue": "Acta Mathematica Vietnamica",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "A coefficient identification problem for a system of advection-diffusion-reaction equations in water quality modeling",
+    "doi": "https://doi.org/10.1515/jiip-2024-0030",
+    "url": "https://doi.org/10.1515/jiip-2024-0030",
+    "year": 2024,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyễn Trung Thành",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "A Tikhonov-type method for inverse source problems for time-space fractional parabolic equations",
+    "doi": "https://doi.org/10.1016/j.amc.2025.129567",
+    "url": "https://doi.org/10.1016/j.amc.2025.129567",
+    "year": 2025,
+    "venue": "Applied Mathematics and Computation",
+    "authors": [
+      "Nguyen Van Duc",
+      "Thi-Phong Nguyen"
+    ]
+  },
+  {
+    "title": "An a posteriori mollification method for the heat equation backward in time",
+    "doi": "https://doi.org/10.1515/jiip-2016-0026",
+    "url": "https://doi.org/10.1515/jiip-2016-0026",
+    "year": 2016,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "Stability results for backward heat equations with time-dependent coefficient in the Banach space Lp(R)",
+    "doi": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "url": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "year": 2022,
+    "venue": "Applied Numerical Mathematics",
+    "authors": [
+      "Nguyen Van Duc",
+      "Pham Quy Muoi",
+      "Nguyễn Thị Vân Anh"
+    ]
+  },
+  {
+    "title": "A coefficient identification problem for a system of advection-reaction equations in water quality modeling",
+    "doi": "https://doi.org/10.1016/j.camwa.2023.08.005",
+    "url": "https://doi.org/10.1016/j.camwa.2023.08.005",
+    "year": 2023,
+    "venue": "Computers & Mathematics with Applications",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyễn Trung Thành",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "Stability estimates for Burgers-type equations backward in time",
+    "doi": "https://doi.org/10.1515/jiip-2013-0050",
+    "url": "https://doi.org/10.1515/jiip-2013-0050",
+    "year": 2014,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "Identifying an unknown source term in a heat equation with time-dependent coefficients",
+    "doi": "https://doi.org/10.1080/17415977.2020.1798421",
+    "url": "https://doi.org/10.1080/17415977.2020.1798421",
+    "year": 2020,
+    "venue": "Inverse Problems in Science and Engineering",
+    "authors": [
+      "Nguyen Van Duc",
+      "Luong Duy Nhat Minh",
+      "Nguyễn Trung Thành"
+    ]
+  },
+  {
+    "title": "Identifying an unknown source term of a parabolic equation in Banach spaces",
+    "doi": "https://doi.org/10.1080/00036811.2020.1800650",
+    "url": "https://doi.org/10.1080/00036811.2020.1800650",
+    "year": 2020,
+    "venue": "Applicable Analysis",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Van Thang",
+      "Luong Duy Nhat Minh",
+      "Nguyễn Trung Thành"
+    ]
+  },
+  {
+    "title": "A regularization method for Caputo fractional derivatives in the Banach space $$L^\\infty [0, T]$$",
+    "doi": "https://doi.org/10.1007/s11075-023-01598-7",
+    "url": "https://doi.org/10.1007/s11075-023-01598-7",
+    "year": 2023,
+    "venue": "Numerical Algorithms",
+    "authors": [
+      "Nguyen Van Duc",
+      "Thi-Phong Nguyen"
+    ]
+  },
+  {
+    "title": "Regularization of backward parabolic equations in Banach spaces by generalized Sobolev equations",
+    "doi": "https://doi.org/10.1515/jiip-2023-0046",
+    "url": "https://doi.org/10.1515/jiip-2023-0046",
+    "year": 2023,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Nguyen Van Duc",
+      "Ðinh Nho Hào",
+      "Maxim A. Shishlenin"
+    ]
+  },
+  {
+    "title": "Estimating two time-varying reaction coefficients in a water quality model from inexact initial and boundary data",
+    "doi": "https://doi.org/10.3934/eect.2024053",
+    "url": "https://doi.org/10.3934/eect.2024053",
+    "year": 2024,
+    "venue": "Evolution equations and control theory",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyễn Trung Thành",
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "Regularization of backward time-space-fractional parabolic equations by quasi-reversibility method",
+    "doi": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "url": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "year": 2026,
+    "venue": "Computers & Mathematics with Applications",
+    "authors": [
+      "Nguyen Van Thang",
+      "Nguyen Van Duc",
+      "Thi-Phong Nguyen"
+    ]
+  },
+  {
+    "title": "Stability results for weak solutions to backward one-dimensional semi-linear parabolic equations with locally Lipschitz source",
+    "doi": "https://doi.org/10.1515/jiip-2020-0125",
+    "url": "https://doi.org/10.1515/jiip-2020-0125",
+    "year": 2021,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Ðinh Nho Hào",
+      "Nguyen Van Duc",
+      "Nguyen Thi Ngoc Oanh"
+    ]
+  },
+  {
+    "title": "A Tikhonov-type regularization method for Caputo fractional derivative",
+    "doi": "https://doi.org/10.1007/s11075-024-01883-z",
+    "url": "https://doi.org/10.1007/s11075-024-01883-z",
+    "year": 2024,
+    "venue": "Numerical Algorithms",
+    "authors": [
+      "Nguyen Van Duc",
+      "Thi-Phong Nguyen",
+      "Nguyen Phuong Ha",
+      "Nguyen The Anh",
+      "Luu Duc Manh",
+      "Hoang Cong Gia Bao"
+    ]
+  },
+  {
+    "title": "Stability estimate and the Tikhonov regularization method for the Kuramoto–Sivashinsky equation backward in time",
+    "doi": "https://doi.org/10.1515/jiip-2024-0064",
+    "url": "https://doi.org/10.1515/jiip-2024-0064",
+    "year": 2025,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Van Thang",
+      "Pham Quy Muoi"
+    ]
+  },
+  {
+    "title": "Stability estimate for identification of the unknown source term and initial value for the time fractional diffusion equation with local and nonlocal operators",
+    "doi": "https://doi.org/10.1515/jiip-2025-0079",
+    "url": "https://doi.org/10.1515/jiip-2025-0079",
+    "year": 2026,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Phuong Ha"
+    ]
+  },
+  {
+    "title": "Regularization Methods Based on a Priori Information for Backward Inhomogeneous Caputo Time‐Fractional Parabolic Equation",
+    "doi": "https://doi.org/10.1002/num.70101",
+    "url": "https://doi.org/10.1002/num.70101",
+    "year": 2026,
+    "venue": "Numerical Methods for Partial Differential Equations",
+    "authors": [
+      "Nguyen Van Duc",
+      "Pham Quy Muoi",
+      "Nguyễn Thị Vân Anh"
+    ]
+  },
+  {
+    "title": "A Spectral Cut‐Off Regularization Method for the Nonlinear Space‐Time Fractional Diffusion Equation With Noisy Data",
+    "doi": "https://doi.org/10.1002/num.70114",
+    "url": "https://doi.org/10.1002/num.70114",
+    "year": 2026,
+    "venue": "Numerical Methods for Partial Differential Equations",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Van Thang",
+      "Pham Quy Muoi"
+    ]
+  },
+  {
+    "title": "Regularization of backward time–space-fractional parabolic equations by the Tikhonov method",
+    "doi": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "url": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "year": 2026,
+    "venue": "Mathematics and Computers in Simulation",
+    "authors": [
+      "Nguyễn Thị Vân Anh",
+      "Nguyen Van Duc",
+      "Thi-Phong Nguyen"
+    ]
+  },
+  {
+    "title": "STABILITY ESTIMATE FOR THE HEAT EQUATION BACKWARD IN TIME WITH NEUMANN AND INTEGRAL BOUNDARY CONDITIONS",
+    "doi": "https://doi.org/10.56824/vujs.2024a055a",
+    "url": "https://doi.org/10.56824/vujs.2024a055a",
+    "year": 2024,
+    "venue": "Vinh University Journal of Science",
+    "authors": [
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "Stability estimates for an inverse problem of determining time-dependent coefficients in a system of parabolic equations",
+    "doi": "https://doi.org/10.1515/jiip-2024-0063",
+    "url": "https://doi.org/10.1515/jiip-2024-0063",
+    "year": 2025,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Nguyen Van Thang",
+      "Nguyen Van Duc"
+    ]
+  },
+  {
+    "title": "Stability results for identifying an unknown source term of a heat equation in the Banach space L1(Rn)",
+    "doi": "https://doi.org/10.56824/vujs.2020nt02",
+    "url": "https://doi.org/10.56824/vujs.2020nt02",
+    "year": 2020,
+    "venue": "Vinh University Journal of Science",
+    "authors": [
+      "Nguyen Van Duc",
+      "Luong Duy Nhat Minh"
+    ]
+  },
+  {
+    "title": "A regularization method for backward parabolic equations with time-dependent coefficients",
+    "doi": "https://doi.org/10.56824/vujs.2019nt06",
+    "url": "https://doi.org/10.56824/vujs.2019nt06",
+    "year": 2019,
+    "venue": "Vinh University Journal of Science",
+    "authors": [
+      "Nguyen Van Duc",
+      "TRAN Hoai Bao"
+    ]
+  },
+  {
+    "title": "ILL-POSEDNESS AND STABILITY ESTIMATE FOR THE HEAT EQUATION BACKWARD IN TIME WITH DIRICHLET AND INTEGRAL BOUNDARY CONDITIONS",
+    "doi": "https://doi.org/10.56824/vujs.2024a079a",
+    "url": "https://doi.org/10.56824/vujs.2024a079a",
+    "year": 2024,
+    "venue": "Vinh University Journal of Science",
+    "authors": [
+      "Nguyen Van Duc",
+      "PHAN Hoai Linh"
+    ]
+  },
+  {
+    "title": "Stability estimate for the time-dependent source function component of parabolic equations with coefficients dependent on space and time variables",
+    "doi": "https://doi.org/10.1515/jiip-2025-0024",
+    "url": "https://doi.org/10.1515/jiip-2025-0024",
+    "year": 2025,
+    "venue": "Journal of Inverse and Ill-Posed Problems",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyen Van Thang"
+    ]
+  },
+  {
+    "title": "A mollification method for the simultaneous identification of source and initial data in time-fractional diffusion",
+    "doi": "https://doi.org/10.3934/eect.2026101",
+    "url": "https://doi.org/10.3934/eect.2026101",
+    "year": 2026,
+    "venue": "Evolution equations and control theory",
+    "authors": [
+      "Nguyen Van Duc",
+      "Nguyễn Thị Vân Anh",
+      "Thi-Phong Nguyen"
+    ]
+  }
+];
+const citations=[
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "to": "https://doi.org/10.1088/0266-5611/25/5/055002",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2048447505"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2014.970537",
+    "to": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2974367856"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "to": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2974367856"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2974367856"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2974367856"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4308498498"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2020.1800650",
+    "to": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4308498498"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4308498498"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4308498498"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1515/jiip-2020-0062",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3084133163"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "to": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3157855833"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2016-0026",
+    "to": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3157855833"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3157855833"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3157855833"
+  },
+  {
+    "from_": "https://doi.org/10.1080/17415977.2020.1798421",
+    "to": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3157855833"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3157855833"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "to": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2004230168"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2004230168"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "to": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2796719750"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2796719750"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2796719750"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "to": "https://doi.org/10.1080/00036811.2014.970537",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2015225710"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "to": "https://doi.org/10.1080/00036811.2014.970537",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2015225710"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/25/5/055002",
+    "to": "https://doi.org/10.1080/00036811.2014.970537",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2015225710"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.1080/00036811.2014.970537",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2015225710"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1080/00036811.2014.970537",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2015225710"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2014.970537",
+    "to": "https://doi.org/10.1007/s40306-015-0163-7",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2290720401"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.1007/s40306-015-0163-7",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2290720401"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.camwa.2023.08.005",
+    "to": "https://doi.org/10.1515/jiip-2024-0030",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401289540"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1016/j.amc.2025.129567",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4411078730"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1016/j.amc.2025.129567",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4411078730"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.1016/j.amc.2025.129567",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4411078730"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1016/j.amc.2025.129567",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4411078730"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "to": "https://doi.org/10.1016/j.amc.2025.129567",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4411078730"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "to": "https://doi.org/10.1016/j.amc.2025.129567",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4411078730"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "to": "https://doi.org/10.1515/jiip-2016-0026",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2522945069"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.1515/jiip-2016-0026",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W2522945069"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "to": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4210496590"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4210496590"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2016-0026",
+    "to": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4210496590"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2020.1800650",
+    "to": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4210496590"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "to": "https://doi.org/10.1080/17415977.2020.1798421",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3045929229"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "to": "https://doi.org/10.1080/17415977.2020.1798421",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3045929229"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1080/17415977.2020.1798421",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3045929229"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2016-0026",
+    "to": "https://doi.org/10.1080/17415977.2020.1798421",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3045929229"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1007/s11075-023-01598-7",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4383226968"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1007/s11075-023-01598-7",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4383226968"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1007/s11075-023-01598-7",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4383226968"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1007/s11075-023-01598-7",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4383226968"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2014.970537",
+    "to": "https://doi.org/10.1515/jiip-2023-0046",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4385303012"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "to": "https://doi.org/10.1515/jiip-2023-0046",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4385303012"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1515/jiip-2023-0046",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4385303012"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1515/jiip-2023-0046",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4385303012"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.1515/jiip-2023-0046",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4385303012"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.camwa.2023.08.005",
+    "to": "https://doi.org/10.3934/eect.2024053",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4402991119"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2024-0030",
+    "to": "https://doi.org/10.3934/eect.2024053",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4402991119"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7129489023"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7129489023"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2020.1800650",
+    "to": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7129489023"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7129489023"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7129489023"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "to": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7129489023"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "to": "https://doi.org/10.1515/jiip-2020-0125",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3176064534"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2014.970537",
+    "to": "https://doi.org/10.1515/jiip-2020-0125",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3176064534"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1515/jiip-2020-0125",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3176064534"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.1515/jiip-2020-0125",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W3176064534"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s11075-023-01598-7",
+    "to": "https://doi.org/10.1007/s11075-024-01883-z",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4401123430"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1515/jiip-2024-0064",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4407319356"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2013-0050",
+    "to": "https://doi.org/10.1515/jiip-2024-0064",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4407319356"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.1515/jiip-2024-0064",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4407319356"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1515/jiip-2025-0079",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7126218710"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1515/jiip-2025-0079",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7126218710"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1515/jiip-2025-0079",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7126218710"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1515/jiip-2025-0079",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7126218710"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "to": "https://doi.org/10.1515/jiip-2025-0079",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7126218710"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2022.02.002",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s11075-023-01598-7",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s11075-024-01883-z",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2024-0064",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.amc.2025.129567",
+    "to": "https://doi.org/10.1002/num.70101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7161579579"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2016-0026",
+    "to": "https://doi.org/10.1002/num.70114",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7165171415"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1002/num.70114",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7165171415"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1002/num.70114",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7165171415"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1002/num.70114",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7165171415"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1002/num.70114",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7165171415"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "to": "https://doi.org/10.1002/num.70114",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7165171415"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2020.1800650",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.amc.2025.129567",
+    "to": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7172392435"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.camwa.2023.08.005",
+    "to": "https://doi.org/10.1515/jiip-2024-0063",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4408750848"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2024-0030",
+    "to": "https://doi.org/10.1515/jiip-2024-0063",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4408750848"
+  },
+  {
+    "from_": "https://doi.org/10.3934/eect.2024053",
+    "to": "https://doi.org/10.1515/jiip-2024-0063",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4408750848"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2014.970537",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-015-0163-7",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2013-0050",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2016-0026",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/aab8cb",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1088/1361-6420/ab45d3",
+    "to": "https://doi.org/10.56824/vujs.2020nt02",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805318"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/27/2/025003",
+    "to": "https://doi.org/10.56824/vujs.2019nt06",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805683"
+  },
+  {
+    "from_": "https://doi.org/10.1080/00036811.2014.970537",
+    "to": "https://doi.org/10.56824/vujs.2019nt06",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805683"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.04.064",
+    "to": "https://doi.org/10.56824/vujs.2019nt06",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805683"
+  },
+  {
+    "from_": "https://doi.org/10.1088/0266-5611/25/5/055002",
+    "to": "https://doi.org/10.56824/vujs.2019nt06",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805683"
+  },
+  {
+    "from_": "https://doi.org/10.1093/imamat/hxp026",
+    "to": "https://doi.org/10.56824/vujs.2019nt06",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805683"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jip-2012-0046",
+    "to": "https://doi.org/10.56824/vujs.2019nt06",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4297805683"
+  },
+  {
+    "from_": "https://doi.org/10.56824/vujs.2024a055a",
+    "to": "https://doi.org/10.56824/vujs.2024a079a",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4406211015"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.camwa.2023.08.005",
+    "to": "https://doi.org/10.1515/jiip-2025-0024",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4415891421"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2024-0030",
+    "to": "https://doi.org/10.1515/jiip-2025-0024",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4415891421"
+  },
+  {
+    "from_": "https://doi.org/10.3934/eect.2024053",
+    "to": "https://doi.org/10.1515/jiip-2025-0024",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4415891421"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2024-0063",
+    "to": "https://doi.org/10.1515/jiip-2025-0024",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W4415891421"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jmaa.2008.12.018",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2016-0026",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1007/s40306-020-00366-2",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1080/17415977.2020.1798421",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2020-0062",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.apnum.2021.04.016",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.jde.2022.10.029",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.amc.2025.129567",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1515/jiip-2025-0079",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.camwa.2026.02.006",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1002/num.70101",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1002/num.70114",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  },
+  {
+    "from_": "https://doi.org/10.1016/j.matcom.2026.07.044",
+    "to": "https://doi.org/10.3934/eect.2026101",
+    "type": "indirect",
+    "note": "Bài đích trích dẫn bài nguồn theo OpenAlex",
+    "source": "https://openalex.org/W7211918374"
+  }
+];
+const $=id=>document.getElementById(id);
+const canvas=$('graph'), ctx=canvas.getContext('2d');
+const anchor='10.1002/num.70114', storageKey='duc-research-map-v1';
+function doi(value){
+  const clean=String(value??'').trim();
+  let path=clean.replace(/^doi:\s*/i,'');
+  try {path=decodeURIComponent(new URL(clean).pathname).replace(/^\//,'').replace(/^article\/(?:doi\/)?/i,'').replace(/^doi\/(?:abs\/|full\/|pdf\/|epdf\/)?/i,'');} catch {}
+  return /^10\.\d{4,9}\/[^\s]+$/i.test(path)?path.toLowerCase():'';
+}
+function url(value){
+  try {const u=new URL(String(value).trim());return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}
+}
+function doiUrl(value){return 'https://doi.org/'+value.split('/').map(encodeURIComponent).join('/');}
+const nameKey=name=>name.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+const subjectNames=new Set(['nguyenvanduc','ducnguyenvan','nvd','nvduc','ducnv','nvanduc']);
+function record(row){
+  if(!row||typeof row.title!=='string'||!row.title.trim())return null;
+  const candidate=row.doi??row.DOI??'';
+  const id=doi(candidate)||doi(row.url);
+  const link=url(row.url)||(id?doiUrl(id):'');
+  if(!link||candidate&&!doi(candidate))return null;
+  return {title:row.title.trim().slice(0,500),doi:id?doiUrl(id):null,url:link,
+    year:/^\d{4}$/.test(String(row.year))?Number(row.year):null,
+    authors:Array.isArray(row.authors)?[...new Set(row.authors.filter(a=>typeof a==='string').map(a=>a.trim().slice(0,150)).filter(Boolean))].slice(0,100):[],
+    venue:typeof row.venue==='string'?row.venue.slice(0,200):''};
+}
+let added=[];
+try {const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))added=saved.map(record).filter(Boolean);}catch{}
+const papers=()=>[...seed,...added];
+function addRows(rows){
+  let addedCount=0,duplicates=0,invalid=0;
+  const known=papers();
+  for(const row of rows){
+    const paper=record(row);
+    if(!paper){invalid++;continue;}
+    if(known.some(p=>p.url===paper.url||paper.doi&&p.doi===paper.doi)){duplicates++;continue;}
+    known.push(paper);added.push(paper);addedCount++;
+  }
+  let saved=true;
+  if(addedCount){try{localStorage.setItem(storageKey,JSON.stringify(added));}catch{saved=false;}render();}
+  return {addedCount,duplicates,invalid,saved};
+}
+const paperKey=p=>p.doi||p.url;
+let custom=[];
+const relationKey=r=>JSON.stringify([r.from_,r.to]);
+function endpoint(value){const id=doi(value);return id?doiUrl(id):url(value);}
+function relationRecord(row){
+  const from_=endpoint(row?.from_),to=endpoint(row?.to);
+  const type=row?.type,note=typeof row?.note==='string'?row.note.trim().slice(0,300):'';
+  if(!from_||!to||from_===to||!['direct','indirect'].includes(type)||!note)return null;
+  const existing=new Set(papers().map(paperKey));
+  if(!existing.has(from_)||!existing.has(to))return null;
+  const source=url(row.source);
+  if(row.source&&!source)return null;
+  return {from_,to,type,note,source};
+}
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey+'-relations')||'[]');
+  if(Array.isArray(saved))custom=saved.map(relationRecord).filter(Boolean);
+}catch{}
+function allRelations(){return [...new Map([...citations,...custom].map(r=>[relationKey(r),r])).values()];}
+function saveRelations(){try{localStorage.setItem(storageKey+'-relations',JSON.stringify(custom));return true;}catch{return false;}}
+function status(message){$('status').textContent=message;}
+function element(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
+function link(text,href){const el=element('a',text);el.href=href;el.target='_blank';el.rel='noopener';return el;}
+function button(text,action){const el=element('button',text);el.type='button';el.onclick=action;return el;}
+const coauthorKey=nameKey;
+const root={kind:'root',label:'Nguyễn Văn Đức',xyz:[0,0,0]};
+let nodes=[],edges=[],points=[],selected=root,yaw=.18,pitch=-.12,zoom=1,drag;
+function select(node){
+  selected=node;
+  const panel=$('panel');
+  panel.replaceChildren(element('h2',node.label));
+  if(node.kind==='paper'){
+    const p=node.paper;
+    const key=paperKey(p);
+    panel.append(element('p',[p.year,p.venue].filter(Boolean).join(' · ')),element('p',p.authors.join(' · ')||'Chưa có dữ liệu đồng tác giả.'),link(p.doi||'Mở bài báo ↗',p.doi||p.url));
+    const related=allRelations().filter(r=>r.from_===key||r.to===key);
+    if(related.length)panel.append(element('h3','Mũi tên và chú thích'));
+    for(const r of related){
+      const other=papers().find(q=>paperKey(q)===(r.from_===key?r.to:r.from_));
+      const row=element('div','');row.className='row';
+      row.append(element('p',(r.from_===key?'Đi tới → ':'Đi từ ← ')+other.title),
+        element('p',(r.type==='direct'?'Bài mẹ → bài con':'Liên hệ gián tiếp')+' · '+r.note));
+      if(r.source)row.append(link('Nguồn xác minh ↗',r.source));
+      if(custom.includes(r))row.append(button('Xóa mũi tên tự thêm',()=>{
+        custom=custom.filter(x=>x!==r);const saved=saveRelations();select(node);
+        $('relation-status').textContent=saved?'Đã xóa mũi tên tự thêm.':'Đã xóa trên bản đồ. Trình duyệt chưa lưu được thay đổi.';
+      }));
+      panel.append(row);
+    }
+  }else if(node.kind==='author'){
+    panel.append(element('p',node.works.length+' công trình trong bộ lọc'));
+    for(const paper of node.works)panel.append(button(paper.label,()=>select(paper)));
+  }else{
+    const milestone=nodes.find(n=>n.kind==='paper'&&doi(n.paper.doi)===anchor);
+    panel.append(element('p','Chọn một bài báo hoặc đồng tác giả trên bản đồ để xem chi tiết.'));
+    if(milestone)panel.append(element('p','Bài đối chiếu danh tính'),button(milestone.label,()=>select(milestone)));
+  }
+  draw();
+}
+function render(){
+  const all=papers();
+  const value=$('year').value;
+  const years=[...new Set(all.map(p=>p.year).filter(Boolean))].sort((a,b)=>b-a);
+  $('year').replaceChildren(new Option('Tất cả năm',''),...years.map(y=>new Option(y,y)));
+  $('year').value=years.includes(Number(value))?value:'';
+  const query=nameKey($('search').value);
+  const filtered=all.filter(p=>(!value||p.year===Number(value))&&(!query||nameKey([p.title,p.doi,p.url,...p.authors].join(' ')).includes(query)))
+    .sort((a,b)=>(b.year||0)-(a.year||0)||a.title.localeCompare(b.title));
+  const authors=new Map();
+  nodes=[root];edges=[];
+  const list=$('list');list.replaceChildren();
+  $('count').textContent=filtered.length+' / '+all.length+' công trình';
+  filtered.forEach((paper,i)=>{
+    const angle=i*2.399963;
+    const vertical=1-2*(i+.5)/filtered.length;
+    const ring=Math.sqrt(1-vertical*vertical);
+    const node={kind:'paper',label:paper.title,paper,xyz:[ring*Math.cos(angle)*155,vertical*142,ring*Math.sin(angle)*155]};
+    nodes.push(node);edges.push([root,node]);
+    for(const name of paper.authors){
+      const normalized=nameKey(name);
+      if(subjectNames.has(normalized))continue;
+      const key=coauthorKey(name);
+      if(!key)continue;
+      if(!authors.has(key))authors.set(key,{kind:'author',label:name,works:[]});
+      const author=authors.get(key);
+      if(author.works.includes(node))continue;
+      author.works.push(node);edges.push([node,author]);
+    }
+    const row=element('article','');row.className='row';
+    row.append(button(paper.title,()=>select(node)),element('p',[paper.year,paper.venue,paper.authors.join(' · ')].filter(Boolean).join(' · ')),link(paper.doi||'Mở bài báo ↗',paper.doi||paper.url));
+    list.append(row);
+  });
+  const coauthors=[...authors.values()];
+  coauthors.forEach((author,i)=>{
+    const angle=i*2.399963, y=1-2*(i+.5)/coauthors.length, ring=Math.sqrt(1-y*y);
+    author.xyz=[ring*Math.cos(angle)*235,y*213,ring*Math.sin(angle)*235];
+    nodes.push(author);
+  });
+  const relationForm=$('relation-form');
+  for(const field of [relationForm.elements.from,relationForm.elements.to]){
+    const previous=field.value;
+    field.replaceChildren(new Option('Chọn bài báo',''),...all.map(p=>new Option(p.title,paperKey(p))));
+    if(all.some(p=>paperKey(p)===previous))field.value=previous;
+  }
+  select(nodes.find(n=>n.paper&&n.paper===selected.paper)||root);
+}
+function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;
+  if(!w||!h||!ctx)return;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),scale=Math.min(w,h)/540*zoom;
+  points=nodes.map(node=>{
+    const [x,y,z]=node.xyz,depth=z*cy-x*sy,z2=y*sp+depth*cp,f=780/(780-z2);
+    return {node,x:w/2+(x*cy+z*sy)*scale*f,y:h/2+(y*cp-depth*sp)*scale*f,z:z2,r:(node.kind==='root'?12:node.kind==='paper'?6.5:4.5)*f};
+  }).sort((a,b)=>a.z-b.z);
+  const byNode=new Map(points.map(p=>[p.node,p]));
+  for(const [a,b] of edges){
+    const p=byNode.get(a),q=byNode.get(b);
+    ctx.strokeStyle=selected!==root&&(a===selected||b===selected)?'#ffe1a7':a===root?'#6bbb9d55':'#a0b9c944';
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+  }
+  const byPaper=new Map(points.filter(p=>p.node.paper).map(p=>[paperKey(p.node.paper),p]));
+  const mode=$('edge-mode').value;
+  for(const r of allRelations()){
+    if(mode==='none'||mode!=='all'&&r.type!==mode)continue;
+    const a=byPaper.get(r.from_),b=byPaper.get(r.to);
+    if(!a||!b)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+    if(d<a.r+b.r+7)continue;
+    const ux=dx/d,uy=dy/d,x=b.x-ux*(b.r+2),y=b.y-uy*(b.r+2);
+    const highlighted=selected===a.node||selected===b.node;
+    ctx.strokeStyle=ctx.fillStyle=r.type==='direct'?'#83e2c1':highlighted?'#e4b8ff':'#bd9bde66';
+    ctx.lineWidth=highlighted?2.1:1.2;
+    ctx.setLineDash(r.type==='direct'?[]:[4,4]);ctx.beginPath();
+    ctx.moveTo(a.x+ux*a.r,a.y+uy*a.r);ctx.lineTo(x,y);ctx.stroke();
+    ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7*ux+3*uy,y-7*uy-3*ux);
+    ctx.lineTo(x-7*ux-3*uy,y-7*uy+3*ux);ctx.closePath();ctx.fill();
+  }
+  ctx.lineWidth=1;
+  for(const p of points){
+    const n=p.node;
+    ctx.fillStyle=n.kind==='root'?'#83e2c1':n.kind==='paper'?'#ffc983':'#c3d8ed';
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    if(n===selected){ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,Math.PI*2);ctx.stroke();}
+    if(n===root||n===selected||n.kind==='author'&&n.works.length>=5){
+      ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#101c24';ctx.fillStyle='#edf4f4';
+      const label=n.label.length>42?n.label.slice(0,40)+'…':n.label;
+      ctx.strokeText(label,p.x,p.y-p.r-8);ctx.fillText(label,p.x,p.y-p.r-8);
+    }
+  }
+}
+function changeZoom(mult){zoom=Math.min(3.5,Math.max(.55,zoom*mult));draw();}
+canvas.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved ||= Math.hypot(dx,dy)>4;if(drag.moved){yaw=drag.yaw+dx*.01;pitch=drag.pitch+dy*.01;draw();}};
+canvas.onpointerup=e=>{if(drag?.id!==e.pointerId)return;if(!drag.moved){const box=canvas.getBoundingClientRect();const hit=[...points].reverse().find(p=>Math.hypot(e.clientX-box.left-p.x,e.clientY-box.top-p.y)<=p.r+4);if(hit)select(hit.node);}drag=null;};
+canvas.onpointercancel=()=>{drag=null;};
+canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001));},{passive:false});
+$('plus').onclick=()=>changeZoom(1.25);$('minus').onclick=()=>changeZoom(.8);
+$('reset').onclick=()=>{yaw=.18;pitch=-.12;zoom=1;draw();};
+$('edge-mode').onchange=draw;
+$('relation-form').onsubmit=e=>{
+  e.preventDefault();
+  const v=Object.fromEntries(new FormData(e.target));
+  const r=relationRecord({...v,from_:v.from});
+  if(!r){$('relation-status').textContent='Chọn hai bài khác nhau, nhập chú thích và kiểm tra URL nguồn.';return;}
+  custom=custom.filter(x=>relationKey(x)!==relationKey(r));custom.push(r);
+  const saved=saveRelations();
+  $('relation-status').textContent=saved?'Đã lưu mũi tên.':'Đã thêm trên bản đồ. Hãy tải JSON để giữ thay đổi.';
+  select(nodes.find(n=>n.paper&&paperKey(n.paper)===r.to)||root);
+};
+$('search').oninput=render;$('year').onchange=render;
+const form=$('add'),fields=form.elements;
+const editorNotice=element('p','');editorNotice.setAttribute('role','status');form.after(editorNotice);
+$('lookup').onclick=async()=>{
+  const entered=fields.link.value.trim(), value=doi(fields.doi.value)||doi(entered);
+  if(!value){editorNotice.textContent='Nhập DOI nếu biết, hoặc điền nhan đề và thông tin bài báo để lưu liên kết.';return;}
+  $('lookup').disabled=true;editorNotice.textContent='Đang tra Crossref…';
+  try{
+    const response=await fetch('https://api.crossref.org/works/'+encodeURIComponent(value),{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error('Crossref');
+    const {message:m}=await response.json();
+    if(entered!==fields.link.value.trim())return;
+    const names=(m.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' '));
+    fields.title.value=m.title?.[0]||fields.title.value;
+    fields.doi.value=m.DOI||value;
+    fields.authors.value=names.filter(n=>!subjectNames.has(nameKey(n))).join('; ');
+    fields.year.value=m.published?.['date-parts']?.[0]?.[0]||'';
+    editorNotice.textContent=names.some(n=>subjectNames.has(nameKey(n)))?'Đã lấy thông tin từ Crossref. Kiểm tra rồi bấm Thêm vào bản đồ.':'Đã lấy thông tin từ Crossref. Hãy đối chiếu tên tác giả trước khi thêm.';
+  }catch{editorNotice.textContent='Chưa lấy được dữ liệu Crossref. Có thể nhập thông tin bằng tay.';}
+  finally{$('lookup').disabled=false;}
+};
+form.onsubmit=e=>{
+  e.preventDefault();
+  const linkValue=fields.link.value.trim(), id=fields.doi.value.trim()||doi(linkValue);
+  const result=addRows([{title:fields.title.value,doi:id,url:linkValue,year:fields.year.value,authors:fields.authors.value.split(';')}]);
+  if(result.addedCount){form.reset();editorNotice.textContent='Đã thêm bài báo.'+(result.saved?'':' Trình duyệt không lưu được. Hãy tải JSON.');}
+  else editorNotice.textContent=result.duplicates?'Bài báo đã có trong bản đồ.':'Kiểm tra nhan đề, DOI và đường dẫn HTTP hoặc HTTPS.';
+};
+$('import').onclick=()=> $('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const rows=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    if(!Array.isArray(rows))throw Error('Tệp JSON cần chứa một mảng bài báo.');
+    const r=addRows(rows);
+    let importedRelations=0;
+    for(const row of rows){
+      if(!Array.isArray(row?.relations))continue;
+      const target=paperKey(record(row)||{});
+      for(const item of row.relations){
+        const entry=relationRecord(item);
+        if(!entry||target!==entry.to||custom.some(x=>relationKey(x)===relationKey(entry)))continue;
+        custom.push(entry);importedRelations++;
+      }
+    }
+    const relationSaved=!importedRelations||saveRelations();
+    if(importedRelations)select(selected);
+    status(`${importedRelations} mũi tên được nhập · ${r.addedCount} bài được thêm · ${r.duplicates} bài trùng · ${r.invalid} mục không hợp lệ.`+(r.saved&&relationSaved?'':' Hãy tải JSON để sao lưu.'));
+  }catch(error){status('Không nhập được JSON. '+error.message);}
+  finally{e.target.value='';}
+};
+$('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify(papers().map(p=>({...p,relations:custom.filter(r=>r.to===paperKey(p))})),null,2)],{type:'application/json'});
+  const href=URL.createObjectURL(blob), a=document.createElement('a');a.href=href;a.download='nguyen-van-duc.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+};
+new ResizeObserver(draw).observe(canvas);render();
+</script>
+</html>
